@@ -1,10 +1,10 @@
 /**
- * ART INSIGHT Service Worker — v8
+ * ART INSIGHT Service Worker — v13
  * · 버전이 붙은 하나의 캐시(art-insight-v8)만 유지한다.
  * · HTML · JS · CSS · JSON 은 네트워크 우선(항상 새 코드), 실패하면 캐시.
  * · 폰트 · 이미지 · 외부 CDN 은 캐시 우선(두 번째 방문부터 즉시).
  */
-const VERSION = 'art-insight-v12';
+const VERSION = 'art-insight-v13';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,8 @@ const CORE_ASSETS = [
   './css/style.css',
   './js/app.js',
   './js/ai-docent.js',
+  './js/catalog.js',
+  './js/slideshow.js',
   './js/db.js',
   './js/print.js',
   './js/crop.js',

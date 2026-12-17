@@ -111,7 +111,7 @@
     drag = null;
     onApply = null;
     dom.modal.classList.add('hidden');
-    if (!document.querySelector('.modal-overlay:not(.hidden)')) {
+    if (!document.querySelector('.modal:not(.hidden)')) {
       document.body.classList.remove('no-scroll');
     }
   }

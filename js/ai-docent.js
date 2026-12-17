@@ -375,7 +375,114 @@ JSON 구조:
     }
   },
 
+  /* ---------------- 도록 한 칸: 작품 하나 ---------------- */
+
+  buildArtworkPrompt({ catalogTitle = '', note = '' } = {}) {
+    return `당신은 전시장에서 관람객 옆에 조용히 서서 귀띔해 주는 미술관 도슨트입니다.
+사진 속 작품을 보고, 도록의 한 칸에 들어갈 짧은 글을 씁니다.
+
+[원칙]
+1. 사진으로 확인할 수 없는 사실(작가의 실명, 제작 연도, 소장처)은 단정하지 마십시오. 모르면 작가를 '작자 미상'으로 두십시오.
+2. 담백한 존댓말(~입니다, ~해 보세요)로 2~4문장.
+3. 미술사조를 숫자나 백분율로 쓰지 마십시오.
+4. 설명이나 코드블록 없이 아래 JSON만 출력하십시오.
+
+JSON 구조:
+{
+  "title": "작품명 (사진에서 읽히지 않으면 보는 이에게 어울리는 짧은 제목)",
+  "artist": "작가명 (모르면 '작자 미상')",
+  "style": "화풍·사조 한 줄 (예: 인상주의의 빛, 표현주의적 색채)",
+  "docent": "첫인상과 눈여겨볼 지점을 담은 해설 (2~4문장)"
+}
+${catalogTitle ? `도록 제목: ${catalogTitle}` : ''}
+${note ? `참고: ${note}` : ''}`;
+  },
+
+  async describeArtwork({ imageDataUrl, catalogTitle = '', note = '' }) {
+    if (!this.hasApiKey()) {
+      const e = new Error('Gemini API 키가 설정되지 않았습니다.');
+      e.code = 'API_KEY_REQUIRED';
+      throw e;
+    }
+    const lightUrl = await this.shrinkDataUrl(imageDataUrl, 640, 0.78);
+    const img = this.parseBase64(lightUrl);
+
+    const data = await this.generate({
+      parts: [
+        { text: this.buildArtworkPrompt({ catalogTitle, note }) },
+        { inlineData: { mimeType: img.mimeType, data: img.data } }
+      ],
+      temperature: 0.35,
+      maxOutputTokens: 700
+    });
+
+    const str = (v) => (typeof v === 'string' ? v.trim() : '');
+    return {
+      title: str(data.title) || str(data.suggestedTitle),
+      artist: str(data.artist) || str(data.suggestedArtist),
+      style: str(data.style) || str(data.artStyle),
+      docent: str(data.docent) || str(data.docentVoice)
+    };
+  },
+
   /* ---------------- 체험용 샘플 ---------------- */
+
+  sampleArtwork(index = 0) {
+    const pool = [
+      {
+        title: '아르장퇴유의 센강', artist: '클로드 모네',
+        style: '인상주의 · 빛의 순간',
+        docent: '수면 위로 흔들리는 빛을 붓질 하나하나로 붙잡아 둔 그림입니다. 물결의 반짝임과 하늘의 옅은 구름을 나란히 놓고 보시면, 화가가 같은 순간을 서로 다른 두 빛으로 나누어 담은 것이 보입니다.'
+      },
+      {
+        title: '별이 빛나는 밤', artist: '빈센트 반 고흐',
+        style: '후기 인상주의 · 표현주의',
+        docent: '밤하늘을 소용돌이치는 붓질로 가득 채웠습니다. 왼쪽 전면의 짙은 사이프러스가 화면을 세로로 가르며 시선을 위로 끌어올리고, 그 위로 노란 별빛이 흩어져 있습니다.'
+      },
+      {
+        title: '춤 (La Danse)', artist: '앙리 마티스',
+        style: '야수파 · 원색의 평면',
+        docent: '손을 맞잡은 다섯 사람이 원을 그리며 도는 장면입니다. 배경의 파랑과 초록, 인물의 붉음이 서로 부딪히지 않고 같은 리듬 위에 놓인 점을 눈여겨보세요.'
+      },
+      {
+        title: '그네', artist: '장 오노레 프라고나르',
+        style: '로코코 · 부드러운 빛',
+        docent: '나뭇가지 사이로 스며드는 빛이 그네에 앉은 인물을 감싸고 있습니다. 표정과 시선의 방향이 만들어 내는 은근한 이야기를 따라가 보시면 그림이 한 폭의 무대처럼 느껴집니다.'
+      },
+      {
+        title: '여름 저녁', artist: '조르주 쇠라',
+        style: '신인상주의 · 점묘',
+        docent: '멀리서 보면 하나의 색면이지만 가까이 다가가면 수많은 점이 모여 있습니다. 물가에 앉은 사람들의 윤곽을 이루는 점들의 온도를 비교해 보시면 강가의 공기가 눈앞에 서는 듯합니다.'
+      },
+      {
+        title: '산책', artist: '피에르 오귀스트 르누아르',
+        style: '인상주의 · 인물의 온기',
+        docent: '햇빛을 받은 모자와 옷자락의 경계가 부드럽게 번집니다. 사람의 얼굴보다 그 주변의 빛을 더 자세히 그린 화가의 습관이 이 장면을 따뜻하게 만듭니다.'
+      },
+      {
+        title: '밤의 사색', artist: '에드바르 뭉크',
+        style: '표현주의 · 내면의 풍경',
+        docent: '어두운 화면 한켠에 선 인물의 어깨선이 길게 늘어져 있습니다. 배경의 색을 따라가 보시면 인물이 서 있는 공간보다 그가 느끼는 시간이 먼저 보입니다.'
+      },
+      {
+        title: '정원이 있는 창', artist: '앙리 마티스',
+        style: '실내의 빛 · 장식적 구성',
+        docent: '창틀과 화분, 벽지의 무늬가 같은 평면 위에 놓여 있습니다. 안과 밖의 경계가 흐려지는 지점을 찾아보시면 화가가 방 안의 공기를 어떻게 그렸는지 알 수 있습니다.'
+      },
+      {
+        title: '고요한 오후', artist: '에드워드 호퍼',
+        style: '리얼리즘 · 도시의 정적',
+        docent: '창문으로 들어온 빛이 방 안의 사물을 하나씩 골라 비추고 있습니다. 사람이 없는 공간인데도 누군가 막 나간 듯한 기척이 남아 있는 것이 이 화가의 방식입니다.'
+      },
+      {
+        title: '겨울 산', artist: '김환기',
+        style: '한국 추상 · 점과 선',
+        docent: '산의 형태를 남기지 않고 점과 선만으로 겨울의 공기를 옮겼습니다. 색이 옅어지는 자리에서 여백이 생기고, 그 여백이 다시 풍경처럼 읽히는 것을 느껴 보세요.'
+      }
+    ];
+    const i = Number.isFinite(index) && index >= 0 ? index : 0;
+    return { ...pool[i % pool.length] };
+  },
 
   generateSampleQuickDocent() {
     return {

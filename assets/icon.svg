@@ -1,12 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#121214"/>
-  <rect x="52" y="52" width="408" height="408" fill="none" stroke="#C2A676" stroke-width="3" stroke-opacity="0.55"/>
-  <rect x="72" y="72" width="368" height="368" fill="none" stroke="#F5F2EB" stroke-width="1.5" stroke-opacity="0.22"/>
-  <text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-family="'Cinzel', 'Playfair Display', serif" font-size="72" font-weight="700" fill="#F5F2EB" letter-spacing="0.1em">
-    ART
-  </text>
-  <text x="50%" y="57%" dominant-baseline="middle" text-anchor="middle" font-family="'Cinzel', 'Playfair Display', serif" font-size="28" font-weight="400" fill="#C2A676" letter-spacing="0.25em">
-    INSIGHT
-  </text>
-  <line x1="180" y1="330" x2="332" y2="330" stroke="#C2A676" stroke-width="2" stroke-opacity="0.7"/>
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  <rect x="34" y="34" width="444" height="444" fill="none" stroke="#111111" stroke-width="10"/>
+  <rect x="96" y="118" width="320" height="196" fill="none" stroke="#111111" stroke-width="8"/>
+  <rect x="118" y="140" width="276" height="152" fill="none" stroke="#D2D2D7" stroke-width="5"/>
+  <text x="50%" y="392" dominant-baseline="middle" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="62" font-weight="700" fill="#111111" letter-spacing="0.16em">ART</text>
+  <text x="50%" y="444" dominant-baseline="middle" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#6E6E73" letter-spacing="0.34em">INSIGHT</text>
 </svg>
