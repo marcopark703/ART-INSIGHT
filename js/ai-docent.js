@@ -189,21 +189,48 @@ JSON 구조:
     };
 
     const selected = this.getSelectedModel();
-    // 선택한 모델 → 실패 시 대체 모델 1개까지만 시도한다 (무한 재시도 방지)
-    const models = [...new Set([selected, this.FALLBACK_MODEL])].slice(0, 2);
 
-    let lastError = '';
-    for (const model of models) {
-      try {
-        const data = await this.requestModel(model, body);
-        return this.extractJson(data);
-      } catch (err) {
-        if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
-        lastError = err.message;
-        console.warn(`[ART INSIGHT] ${model} 실패: ${err.message}`);
+    try {
+      const data = await this.requestModel(selected, body);
+      return this.extractJson(data);
+    } catch (err) {
+      if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
+
+      // 404(모델 미지원/종료) 또는 일시 오류 시, 이 키에서 실제로 쓸 수 있는 모델을 조회해 1회 자동 전환
+      if (err.code === 'MODEL_NOT_FOUND') {
+        try {
+          const discovered = await this.discoverBestFlashModel(selected);
+          if (discovered && discovered !== selected) {
+            this.setSelectedModel(discovered);
+            const data = await this.requestModel(discovered, body);
+            return this.extractJson(data);
+          }
+        } catch (fallbackErr) {
+          if (fallbackErr.code === 'API_KEY_INVALID') throw fallbackErr;
+          throw new Error(fallbackErr.message || err.message);
+        }
       }
+      throw err;
     }
-    throw new Error(lastError || 'AI 모델 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  },
+
+  async discoverBestFlashModel(excludeModel = '') {
+    const models = await this.fetchAvailableModels();
+    const candidates = models.filter(m => m !== excludeModel && /gemini/i.test(m));
+    if (!candidates.length) return '';
+
+    // 최신 flash 계열 우선 (vision/multimodal 지원 모델)
+    const flash = candidates.filter(m => /flash/i.test(m) && !/lite|8b|tts|audio|live/i.test(m));
+    const pool = flash.length ? flash : candidates.filter(m => /flash/i.test(m));
+    const finalPool = pool.length ? pool : candidates;
+
+    // 버전 숫자 내림차순 정렬 (예: gemini-2.5-flash, gemini-3-flash 등)
+    finalPool.sort((a, b) => {
+      const va = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]);
+      const vb = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]);
+      return vb - va;
+    });
+    return finalPool[0];
   },
 
   async requestModel(model, body) {
@@ -246,7 +273,9 @@ JSON 구조:
         throw new Error('구글 서버가 잠시 혼잡합니다. 잠시 뒤 다시 시도해 주세요.');
       }
       if (res.status === 404) {
-        throw new Error(`선택한 모델(${model})을 이 키로 쓸 수 없습니다. 설정에서 다른 모델을 골라 주세요.`);
+        const e = new Error(`선택한 모델(${model})을 이 키로 쓸 수 없습니다. 설정에서 다른 모델을 골라 주세요.`);
+        e.code = 'MODEL_NOT_FOUND';
+        throw e;
       }
       throw new Error(message);
     }
