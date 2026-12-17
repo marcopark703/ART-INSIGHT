@@ -184,7 +184,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!image || !image.naturalWidth || !figure.offsetParent) return;
 
     const host = figure.parentElement;
-    const availW = (host ? host.clientWidth : 0) || figure.clientWidth;
+    let availW = host ? host.clientWidth : 0;
+    if (host) {
+      const hcs = getComputedStyle(host);
+      availW -= (parseFloat(hcs.paddingLeft) || 0) + (parseFloat(hcs.paddingRight) || 0);
+    }
+    if (!availW) availW = figure.clientWidth;
     if (!availW) return;
 
     const ar = image.naturalWidth / image.naturalHeight;
