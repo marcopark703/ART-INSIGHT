@@ -8,7 +8,7 @@ const ArtAiDocent = {
   DEFAULT_MODEL: 'gemini-2.5-flash-lite',
   FALLBACK_MODEL: 'gemini-2.5-flash',
   API_BASE: 'https://generativelanguage.googleapis.com/v1beta',
-  TIMEOUT_MS: 15000,
+  TIMEOUT_MS: 25000,
 
   /* ---------------- 설정 ---------------- */
 
@@ -28,13 +28,7 @@ const ArtAiDocent = {
 
   getSelectedModel() {
     const stored = (localStorage.getItem(this.MODEL_STORAGE_KEY) || '').trim();
-    if (!stored) return this.DEFAULT_MODEL;
-    // 이전 버전이 저장해 둔 존재하지 않는 모델명(gemini-3.x)이나 느린 2.5-flash 기본값은 초고속 lite로 전환
-    if (/^gemini-3\.[0-9]/.test(stored) || stored === 'gemini-2.5-flash') {
-      localStorage.setItem(this.MODEL_STORAGE_KEY, this.DEFAULT_MODEL);
-      return this.DEFAULT_MODEL;
-    }
-    return stored;
+    return stored || this.DEFAULT_MODEL;
   },
 
   setSelectedModel(modelName) {
@@ -286,7 +280,7 @@ JSON 구조:
       );
     } catch (err) {
       if (err.name === 'AbortError') {
-        const e = new Error('서버 응답이 늦어 15초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+        const e = new Error('서버 응답이 늦어 25초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
         e.code = 'TIMEOUT';
         throw e;
       }

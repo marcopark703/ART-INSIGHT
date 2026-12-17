@@ -884,6 +884,7 @@ const ArtCatalog = {
 
     let done = 0;
     let failed = 0;
+    let lastError = '';
 
     ArtUI.progress(`해설을 쓰는 중 · 0/${targets.length}`);
 
@@ -912,7 +913,8 @@ const ArtCatalog = {
         done += 1;
       } catch (err) {
         failed += 1;
-        if (/키|API_KEY/i.test(err.message || '') && /올바르지/.test(err.message || '')) {
+        lastError = err?.message || '오류';
+        if (/키|API_KEY/i.test(lastError) && /올바르지/.test(lastError)) {
           ArtUI.progressHide();
           this.filling = false;
           ArtUI.toast('API 키를 확인해 주세요');
@@ -933,7 +935,7 @@ const ArtCatalog = {
       return;
     }
     if (useSample) ArtUI.toast(`샘플 해설로 ${done}칸을 채웠습니다`);
-    else if (failed) ArtUI.toast(`${done}칸 채움 · ${failed}칸은 실패`);
+    else if (failed) ArtUI.toast(`${done}칸 채움 · ${failed}칸 실패${lastError ? ` (${lastError})` : ''}`, 4200);
     else ArtUI.toast(`${done}칸의 해설을 채웠습니다`);
   },
 
