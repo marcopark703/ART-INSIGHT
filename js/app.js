@@ -410,8 +410,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       try {
         const models = await ArtAiDocent.fetchAvailableModels(key);
+        const best = models.find(m => /2\.5-flash-lite/i.test(m))
+          || models.find(m => /flash/i.test(m) && !/tts|audio|live/i.test(m))
+          || models[0]
+          || '';
+        if (select && models.length) {
+          select.innerHTML = models
+            .map(m => `<option value="${ArtUI.esc(m)}">${ArtUI.esc(m)}</option>`)
+            .join('') + '<option value="custom">직접 입력…</option>';
+          if (best) select.value = best;
+          custom?.classList.add('hidden');
+        }
         if (result) {
-          result.textContent = `연결됨 · 쓸 수 있는 모델 ${models.length}개`;
+          result.textContent = best
+            ? `연결됨 · 자동 선택: ${best} (총 ${models.length}개)`
+            : `연결됨 · 쓸 수 있는 모델 ${models.length}개`;
           result.style.color = '#1D7A3E';
         }
       } catch (err) {
