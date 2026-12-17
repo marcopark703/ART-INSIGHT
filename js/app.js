@@ -183,9 +183,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (!/^https?:$/.test(location.protocol)) return;
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-    });
+
+    const register = () => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) 
+        .catch(() => { /* 등록 실패해도 앱은 그대로 동작 */ });
+    };
+
+    // init이 늦게 끝나 load가 이미 지나갔을 수 있으므로 현재 상태를 먼저 본다
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
   }
 
   function updateApiKeyStatusUI() {
