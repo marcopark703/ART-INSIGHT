@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     artworks: [],
     selectedArtwork: null,
     currentSavedId: null,
+    cropHistory: [],
     searchKeyword: '',
     ratingFilter: 0,
     sortBy: 'latest'
@@ -55,6 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
     analysisDropzone: el('analysis-dropzone'),
     analysisMainPreviewBox: el('analysis-main-preview-box'),
     analysisMainPreviewImg: el('analysis-main-preview-img'),
+    analysisPreviewFigure: document.querySelector('#analysis-main-preview-box .plate--frame'),
+    btnCropMainImg: el('btn-crop-main-img'),
+    btnUndoCrop: el('btn-undo-crop'),
     btnRemoveMainImg: el('btn-remove-main-img'),
     analysisAuthorNotes: el('analysis-author-notes'),
     analysisLabelImageInput: el('analysis-label-image-input'),
@@ -66,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadingStageText: el('loading-stage-text'),
 
     analysisResultView: el('analysis-result-view'),
+    resultFrame: document.querySelector('#analysis-result-view .plate--frame'),
     resultDisplayImage: el('result-display-image'),
     resultDisplayTitle: el('result-display-title'),
     resultDisplayArtist: el('result-display-artist'),
@@ -168,6 +173,55 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.querySelector('.modal-overlay:not(.hidden)')) {
       document.body.classList.remove('no-scroll');
     }
+  }
+
+  /* ================= 액자 프레임 ================= */
+
+  // 사진의 원래 비율에 맞춰 액자와 매트 두께를 잡는다 (찌그러뜨리지 않음)
+  function layoutFrame(figure) {
+    if (!figure) return;
+    const image = figure.querySelector('img');
+    if (!image || !image.naturalWidth || !figure.offsetParent) return;
+
+    const host = figure.parentElement;
+    const availW = (host ? host.clientWidth : 0) || figure.clientWidth;
+    if (!availW) return;
+
+    const ar = image.naturalWidth / image.naturalHeight;
+    const maxPct = Number(figure.dataset.artMax || 62);
+    const compact = maxPct <= 40;
+
+    const frameW = Math.round(compact
+      ? Math.min(9, Math.max(4, availW * 0.014))
+      : Math.min(16, Math.max(7, availW * 0.026)));
+    const matW = Math.round(compact
+      ? Math.min(11, Math.max(5, availW * 0.022))
+      : Math.min(24, Math.max(9, availW * 0.05)));
+
+    const chrome = 2 * (frameW + matW);
+    const maxH = Math.min(window.innerHeight * (maxPct / 100), 680);
+
+    let artW = Math.min(availW - chrome, (maxH - chrome) * ar);
+    artW = Math.max(120, Math.round(artW));
+
+    figure.style.setProperty('--frame-w', frameW + 'px');
+    figure.style.setProperty('--mat-w', matW + 'px');
+    figure.style.width = (artW + chrome) + 'px';
+    image.style.width = artW + 'px';
+    image.style.height = 'auto';
+  }
+
+  function renderFrameImage(figure, dataUrl) {
+    if (!figure) return;
+    const image = figure.querySelector('img');
+    if (!image) return;
+    image.addEventListener('load', () => layoutFrame(figure), { once: true });
+    image.src = dataUrl || '';
+    if (image.complete && image.naturalWidth) layoutFrame(figure);
+  }
+
+  function layoutAllFrames() {
+    document.querySelectorAll('.plate--frame').forEach(layoutFrame);
   }
 
   /* ================= 초기화 ================= */
@@ -284,14 +338,52 @@ document.addEventListener('DOMContentLoaded', () => {
       state.mainImageDataUrl = result.dataUrl;
       state.mainThumbUrl = result.thumbUrl;
       state.currentSavedId = null;
+      state.cropHistory = [];
+      updateUndoCropUI();
       resetSaveButton();
 
-      elements.analysisMainPreviewImg.src = result.dataUrl;
+      renderFrameImage(elements.analysisPreviewFigure, result.dataUrl);
       elements.analysisDropzoneWrapper.classList.add('hidden');
       elements.analysisMainPreviewBox.classList.remove('hidden');
+      layoutFrame(elements.analysisPreviewFigure);
     } catch (err) {
       showToast(err.message);
     }
+  }
+
+  /* ================= 자르기 ================= */
+
+  function updateUndoCropUI() {
+    if (!elements.btnUndoCrop) return;
+    elements.btnUndoCrop.classList.toggle('hidden', state.cropHistory.length === 0);
+  }
+
+  function applyCropResult(result) {
+    if (!result || !result.dataUrl || !state.mainImageDataUrl) return;
+
+    state.cropHistory.push({
+      dataUrl: state.mainImageDataUrl,
+      thumbUrl: state.mainThumbUrl
+    });
+    state.mainImageDataUrl = result.dataUrl;
+    state.mainThumbUrl = result.thumbUrl;
+    state.currentSavedId = null;
+    resetSaveButton();
+
+    renderFrameImage(elements.analysisPreviewFigure, result.dataUrl);
+    updateUndoCropUI();
+    showToast('자른 이미지를 적용했습니다');
+  }
+
+  function undoLastCrop() {
+    const prev = state.cropHistory.pop();
+    if (!prev) return;
+    state.mainImageDataUrl = prev.dataUrl;
+    state.mainThumbUrl = prev.thumbUrl;
+    state.currentSavedId = null;
+    resetSaveButton();
+    renderFrameImage(elements.analysisPreviewFigure, prev.dataUrl);
+    updateUndoCropUI();
   }
 
   /* ================= 별점 ================= */
@@ -361,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       elements.analysisLoading.classList.add('hidden');
       elements.analysisResultView.classList.remove('hidden');
+      layoutAllFrames();
     } catch (err) {
       elements.analysisLoading.classList.add('hidden');
       elements.analysisInputContainer.classList.remove('hidden');
@@ -371,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderQuickDocentCard(quickData) {
-    elements.resultDisplayImage.src = state.mainImageDataUrl || '';
+    renderFrameImage(elements.resultFrame, state.mainImageDataUrl || '');
     elements.resultDisplayTitle.textContent = quickData.suggestedTitle || '작품명 미상';
     elements.resultDisplayArtist.textContent = quickData.suggestedArtist || '작가 미상';
     elements.resultQuickArtstyle.textContent = quickData.artStyle || '';
@@ -511,6 +604,8 @@ document.addEventListener('DOMContentLoaded', () => {
     state.currentAnalysisResult = null;
     state.deepDocentResult = null;
     state.currentSavedId = null;
+    state.cropHistory = [];
+    updateUndoCropUI();
 
     elements.analysisCameraInput.value = '';
     elements.analysisGalleryInput.value = '';
@@ -559,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.deepAnalysisSection.classList.add('hidden');
     elements.btnToggleDeepText.textContent = '더 보기';
     elements.analysisResultView.classList.remove('hidden');
+    layoutAllFrames();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -652,6 +748,13 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.detailBodyContainer.innerHTML = detailHtml(artwork);
     openModal(elements.modalDetail);
     elements.detailBodyContainer.scrollTop = 0;
+
+    const detailFrame = elements.detailBodyContainer.querySelector('.plate--frame');
+    if (detailFrame) {
+      const image = detailFrame.querySelector('img');
+      if (image && image.complete && image.naturalWidth) layoutFrame(detailFrame);
+      else if (image) image.addEventListener('load', () => layoutFrame(detailFrame), { once: true });
+    }
   }
 
   function detailHtml(artwork) {
@@ -661,8 +764,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const voice = r?.docentVoice || r?.firstImpression || '';
 
     return `
-      <figure class="detail-plate">
-        <img src="${artwork.image || artwork.thumb || ''}" alt="${escapeHtml(artwork.title)}" />
+      <figure class="plate--frame detail-plate" data-art-max="34">
+        <div class="frame__mat">
+          <img src="${artwork.image || artwork.thumb || ''}" alt="${escapeHtml(artwork.title)}" />
+        </div>
       </figure>
 
       <header class="detail-head">
@@ -715,6 +820,12 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.navArchive.addEventListener('click', () => switchTab('archive'));
     elements.navAnalysisMobile.addEventListener('click', () => switchTab('analysis'));
     elements.navArchiveMobile.addEventListener('click', () => switchTab('archive'));
+
+    let frameTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(frameTimer);
+      frameTimer = setTimeout(layoutAllFrames, 120);
+    });
 
     /* --- API 키 --- */
     const openApiKeyModal = () => {
@@ -831,12 +942,21 @@ document.addEventListener('DOMContentLoaded', () => {
       state.mainImageDataUrl = null;
       state.mainThumbUrl = null;
       state.currentSavedId = null;
+      state.cropHistory = [];
+      updateUndoCropUI();
       elements.analysisCameraInput.value = '';
       elements.analysisGalleryInput.value = '';
       elements.analysisMainPreviewImg.src = '';
       elements.analysisMainPreviewBox.classList.add('hidden');
       elements.analysisDropzoneWrapper.classList.remove('hidden');
     });
+
+    elements.btnCropMainImg.addEventListener('click', () => {
+      if (!state.mainImageDataUrl || !window.ArtCropper) return;
+      window.ArtCropper.open(state.mainImageDataUrl, applyCropResult);
+    });
+
+    elements.btnUndoCrop.addEventListener('click', undoLastCrop);
 
     elements.analysisLabelImageInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
