@@ -8,7 +8,7 @@ const ArtAiDocent = {
   DEFAULT_MODEL: 'gemini-2.5-flash',
   FALLBACK_MODEL: 'gemini-2.0-flash',
   API_BASE: 'https://generativelanguage.googleapis.com/v1beta',
-  TIMEOUT_MS: 20000,
+  TIMEOUT_MS: 45000,
 
   /* ---------------- 설정 ---------------- */
 
@@ -177,8 +177,21 @@ JSON 구조:
 
   /* ---------------- 호출 코어 ---------------- */
 
+  buildBodyForModel(model, baseBody) {
+    if (/^gemini-2\.5-flash/i.test(model)) {
+      return {
+        ...baseBody,
+        generationConfig: {
+          ...baseBody.generationConfig,
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      };
+    }
+    return baseBody;
+  },
+
   async generate({ parts, temperature = 0.3, maxOutputTokens = 2048 }) {
-    const body = {
+    const baseBody = {
       contents: [{ role: 'user', parts }],
       generationConfig: {
         temperature,
@@ -191,18 +204,18 @@ JSON 구조:
     const selected = this.getSelectedModel();
 
     try {
-      const data = await this.requestModel(selected, body);
+      const data = await this.requestModel(selected, this.buildBodyForModel(selected, baseBody));
       return this.extractJson(data);
     } catch (err) {
       if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
 
-      // 404(모델 미지원/종료) 또는 일시 오류 시, 이 키에서 실제로 쓸 수 있는 모델을 조회해 1회 자동 전환
+      // 404(모델 미지원/종료) 시 이 키에서 쓸 수 있는 모델을 자동 조회해 1회 전환
       if (err.code === 'MODEL_NOT_FOUND') {
         try {
           const discovered = await this.discoverBestFlashModel(selected);
           if (discovered && discovered !== selected) {
             this.setSelectedModel(discovered);
-            const data = await this.requestModel(discovered, body);
+            const data = await this.requestModel(discovered, this.buildBodyForModel(discovered, baseBody));
             return this.extractJson(data);
           }
         } catch (fallbackErr) {
@@ -252,7 +265,7 @@ JSON 구조:
       );
     } catch (err) {
       if (err.name === 'AbortError') {
-        throw new Error('서버 응답이 늦어 20초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+        throw new Error('서버 응답이 늦어 45초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
       }
       throw new Error('네트워크에 연결하지 못했습니다. 연결 상태를 확인해 주세요.');
     }
