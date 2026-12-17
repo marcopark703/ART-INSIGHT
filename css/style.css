@@ -649,9 +649,13 @@ input, textarea, select { font-family: inherit; }
   inset: 0;
   border: 1px solid transparent;
   transition: border-color .18s var(--ease);
+  pointer-events: none;
+  display: none;
 }
 
-.slot-fill:hover::after { border-color: var(--line-2); }
+.slot-fill:hover img {
+  box-shadow: 0 0 0 1px var(--line-2), 0 12px 30px rgba(0, 0, 0, .09);
+}
 
 /* ---- captions ---- */
 
@@ -1250,11 +1254,11 @@ input, textarea, select { font-family: inherit; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, .72fr);
   align-items: center;
-  gap: 46px;
-  padding: 8px clamp(20px, 5vw, 64px) 40px;
-  max-width: 1240px;
+  gap: clamp(28px, 4vw, 56px);
+  padding: 4px clamp(20px, 4.5vw, 56px) 36px;
+  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
   transition: opacity .26s var(--ease);
@@ -1292,7 +1296,7 @@ input, textarea, select { font-family: inherit; }
 
 .ss-frame img {
   max-width: 100%;
-  max-height: calc(100dvh - 190px);
+  max-height: calc(100dvh - 168px);
   width: auto;
   height: auto;
   object-fit: contain;
