@@ -5,10 +5,10 @@
 const ArtAiDocent = {
   STORAGE_KEY: 'art_insight_gemini_api_key',
   MODEL_STORAGE_KEY: 'art_insight_gemini_model',
-  DEFAULT_MODEL: 'gemini-2.5-flash',
-  FALLBACK_MODEL: 'gemini-2.0-flash',
+  DEFAULT_MODEL: 'gemini-2.5-flash-lite',
+  FALLBACK_MODEL: 'gemini-2.5-flash',
   API_BASE: 'https://generativelanguage.googleapis.com/v1beta',
-  TIMEOUT_MS: 45000,
+  TIMEOUT_MS: 15000,
 
   /* ---------------- 설정 ---------------- */
 
@@ -29,8 +29,8 @@ const ArtAiDocent = {
   getSelectedModel() {
     const stored = (localStorage.getItem(this.MODEL_STORAGE_KEY) || '').trim();
     if (!stored) return this.DEFAULT_MODEL;
-    // 이전 버전이 저장해 둔 존재하지 않는 모델명(gemini-3.8-flash 등)만 기본값으로 되돌린다.
-    if (/^gemini-3\.[0-9]/.test(stored)) {
+    // 이전 버전이 저장해 둔 존재하지 않는 모델명(gemini-3.x)이나 느린 2.5-flash 기본값은 초고속 lite로 전환
+    if (/^gemini-3\.[0-9]/.test(stored) || stored === 'gemini-2.5-flash') {
       localStorage.setItem(this.MODEL_STORAGE_KEY, this.DEFAULT_MODEL);
       return this.DEFAULT_MODEL;
     }
@@ -143,11 +143,32 @@ JSON 구조:
 }`;
   },
 
+  // 1단계 퀵 도슨트 전용: 긴 변 640px로 가볍게 줄여 전송 속도 단축
+  shrinkDataUrl(dataUrl, maxDim = 640, quality = 0.75) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h || (w <= maxDim && h <= maxDim)) { resolve(dataUrl); return; }
+        const scale = maxDim / Math.max(w, h);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  },
+
   /* ---------------- 1단계: 퀵 도슨트 ---------------- */
 
   async analyzeQuickDocent({ mainImageDataUrl, authorNotes = '' }) {
     if (!this.hasApiKey()) throw new Error('API_KEY_REQUIRED: Gemini API 키가 설정되지 않았습니다.');
-    const img = this.parseBase64(mainImageDataUrl);
+    const lightUrl = await this.shrinkDataUrl(mainImageDataUrl, 640, 0.75);
+    const img = this.parseBase64(lightUrl);
 
     return this.generate({
       parts: [
@@ -155,7 +176,7 @@ JSON 구조:
         { inlineData: { mimeType: img.mimeType, data: img.data } }
       ],
       temperature: 0.25,
-      maxOutputTokens: 2500
+      maxOutputTokens: 900
     });
   },
 
@@ -209,8 +230,8 @@ JSON 구조:
     } catch (err) {
       if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
 
-      // 404(모델 미지원) 또는 503(일시 혼잡) 시 이 키에서 쓸 수 있는 다른 Flash 모델로 1회 자동 전환
-      if (err.code === 'MODEL_NOT_FOUND' || err.code === 'SERVER_BUSY') {
+      // 404 / 503 / 타임아웃 시 다른 Flash 모델로 1회 자동 전환
+      if (err.code === 'MODEL_NOT_FOUND' || err.code === 'SERVER_BUSY' || err.code === 'TIMEOUT') {
         try {
           const discovered = await this.discoverBestFlashModel(selected);
           if (discovered && discovered !== selected) {
@@ -265,7 +286,9 @@ JSON 구조:
       );
     } catch (err) {
       if (err.name === 'AbortError') {
-        throw new Error('서버 응답이 늦어 45초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+        const e = new Error('서버 응답이 늦어 15초에서 요청을 멈췄습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+        e.code = 'TIMEOUT';
+        throw e;
       }
       throw new Error('네트워크에 연결하지 못했습니다. 연결 상태를 확인해 주세요.');
     }
