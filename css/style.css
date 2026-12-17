@@ -140,7 +140,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (min-width: 640px) { .main { padding: 2.4rem 2rem 6rem; } }
 
 .view { display: block; }
-.capture, .catalog { max-width: 560px; margin: 0 auto; }
+.capture, .catalog { width: 100%; max-width: 560px; margin: 0 auto; }
 .view:has(.capture) { min-height: 60vh; }
 @media (min-width: 760px) {
   .view:has(.capture) {
