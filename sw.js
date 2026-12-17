@@ -4,7 +4,7 @@
  * · HTML · JS · CSS · JSON 은 네트워크 우선(항상 새 코드), 실패하면 캐시.
  * · 폰트 · 이미지 · 외부 CDN 은 캐시 우선(두 번째 방문부터 즉시).
  */
-const VERSION = 'art-insight-v16';
+const VERSION = 'art-insight-v17';
 
 const CORE_ASSETS = [
   './',

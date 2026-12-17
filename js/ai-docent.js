@@ -224,41 +224,51 @@ JSON 구조:
     } catch (err) {
       if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
 
-      // 404 / 503 / 타임아웃 시 다른 Flash 모델로 1회 자동 전환
+      // 404 / 503 / 타임아웃 시 사용 가능한 다른 Gemini 모델 최대 3개까지 순차 전환
       if (err.code === 'MODEL_NOT_FOUND' || err.code === 'SERVER_BUSY' || err.code === 'TIMEOUT') {
+        let lastErr = err;
         try {
-          const discovered = await this.discoverBestFlashModel(selected);
-          if (discovered && discovered !== selected) {
-            if (err.code === 'MODEL_NOT_FOUND') this.setSelectedModel(discovered);
-            const data = await this.requestModel(discovered, this.buildBodyForModel(discovered, baseBody));
-            return this.extractJson(data);
+          const candidates = await this.discoverFallbackModels(selected);
+          for (const candidate of candidates.slice(0, 3)) {
+            try {
+              const data = await this.requestModel(candidate, this.buildBodyForModel(candidate, baseBody));
+              if (err.code === 'MODEL_NOT_FOUND') this.setSelectedModel(candidate);
+              return this.extractJson(data);
+            } catch (e) {
+              if (e.code === 'API_KEY_INVALID') throw e;
+              lastErr = e;
+            }
           }
-        } catch (fallbackErr) {
-          if (fallbackErr.code === 'API_KEY_INVALID') throw fallbackErr;
-          throw new Error(fallbackErr.message || err.message);
+        } catch (listErr) {
+          if (listErr.code === 'API_KEY_INVALID') throw listErr;
+          lastErr = listErr;
         }
+        throw lastErr;
       }
       throw err;
     }
   },
 
-  async discoverBestFlashModel(excludeModel = '') {
+  async discoverFallbackModels(excludeModel = '') {
     const models = await this.fetchAvailableModels();
-    const candidates = models.filter(m => m !== excludeModel && /gemini/i.test(m));
-    if (!candidates.length) return '';
+    const usable = models.filter(m =>
+      m !== excludeModel
+      && /gemini/i.test(m)
+      && !/tts|audio|live|image|robotics|computer-use|deep-research|thinking/i.test(m)
+    );
+    if (!usable.length) return [];
 
-    // 최신 flash 계열 우선 (vision/multimodal 지원 모델)
-    const flash = candidates.filter(m => /flash/i.test(m) && !/lite|8b|tts|audio|live/i.test(m));
-    const pool = flash.length ? flash : candidates.filter(m => /flash/i.test(m));
-    const finalPool = pool.length ? pool : candidates;
-
-    // 버전 숫자 내림차순 정렬 (예: gemini-2.5-flash, gemini-3-flash 등)
-    finalPool.sort((a, b) => {
+    // flash 우선, 그다음 pro, 버전 내림차순, -latest/-001 중복 뒤로
+    usable.sort((a, b) => {
+      const aFlash = /flash/i.test(a) ? 1 : 0;
+      const bFlash = /flash/i.test(b) ? 1 : 0;
+      if (aFlash !== bFlash) return bFlash - aFlash;
       const va = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]);
       const vb = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [0, '0'])[1]);
-      return vb - va;
+      if (va !== vb) return vb - va;
+      return a.length - b.length;
     });
-    return finalPool[0];
+    return usable;
   },
 
   async requestModel(model, body) {
