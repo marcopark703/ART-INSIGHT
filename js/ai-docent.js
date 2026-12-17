@@ -209,12 +209,12 @@ JSON 구조:
     } catch (err) {
       if (err.code === 'API_KEY_INVALID' || err.code === 'API_KEY_REQUIRED') throw err;
 
-      // 404(모델 미지원/종료) 시 이 키에서 쓸 수 있는 모델을 자동 조회해 1회 전환
-      if (err.code === 'MODEL_NOT_FOUND') {
+      // 404(모델 미지원) 또는 503(일시 혼잡) 시 이 키에서 쓸 수 있는 다른 Flash 모델로 1회 자동 전환
+      if (err.code === 'MODEL_NOT_FOUND' || err.code === 'SERVER_BUSY') {
         try {
           const discovered = await this.discoverBestFlashModel(selected);
           if (discovered && discovered !== selected) {
-            this.setSelectedModel(discovered);
+            if (err.code === 'MODEL_NOT_FOUND') this.setSelectedModel(discovered);
             const data = await this.requestModel(discovered, this.buildBodyForModel(discovered, baseBody));
             return this.extractJson(data);
           }
@@ -283,7 +283,9 @@ JSON 구조:
         throw new Error('요청이 잠시 몰렸습니다(무료 한도). 1분쯤 뒤에 다시 시도해 주세요.');
       }
       if (res.status === 503) {
-        throw new Error('구글 서버가 잠시 혼잡합니다. 잠시 뒤 다시 시도해 주세요.');
+        const e = new Error('구글 서버가 잠시 혼잡합니다. 잠시 뒤 다시 시도해 주세요.');
+        e.code = 'SERVER_BUSY';
+        throw e;
       }
       if (res.status === 404) {
         const e = new Error(`선택한 모델(${model})을 이 키로 쓸 수 없습니다. 설정에서 다른 모델을 골라 주세요.`);
