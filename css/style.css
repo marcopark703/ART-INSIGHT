@@ -164,12 +164,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .plate--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: clamp(290px, 46vh, 410px);
   background: transparent;
   border: 1px dashed var(--line-2);
   border-radius: var(--r-plate);
   box-shadow: none;
-  gap: 1.5rem;
+  gap: 1.35rem;
   padding: 2rem 1.2rem;
 }
 .plate__icon { width: 26px; height: 26px; color: #C9C2B6; stroke-width: 1.2; }
@@ -606,7 +610,7 @@ select.field {
   padding: clamp(8px, 2vw, 16px);
   display: grid; place-items: center;
 }
-.detail-plate img { max-height: 46vh; width: auto; object-fit: contain; }
+.detail-plate img { max-height: 36vh; width: auto; object-fit: contain; }
 .detail-head { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
 .detail-artist {
   font-family: var(--display);

@@ -8,7 +8,8 @@ const ArtCatalogPrinter = {
 
   init() {
     this.sheet = document.getElementById('print-sheet');
-    window.addEventListener('afterprint', () => this.reset());
+    // afterprint 직후에는 브라우저가 PDF 파일명을 아직 읽고 있을 수 있어 잠시 뒤에 정리한다
+    window.addEventListener('afterprint', () => setTimeout(() => this.reset(), 1500));
   },
 
   async print(artwork) {
@@ -142,7 +143,7 @@ const ArtCatalogPrinter = {
         <div class="sheet__meta">
           <span><b>관람 장소</b> ${esc(artwork.location || '기록 없음')}</span>
           <span><b>관람 일자</b> ${esc(artwork.viewDate || '기록 없음')}</span>
-          <span><b>개인 평점</b> <span style="color:#5C1D24;letter-spacing:1pt">${stars}</span></span>
+          ${rating ? `<span><b>개인 평점</b> <span style="color:#5C1D24;letter-spacing:1pt">${stars}</span></span>` : ''}
         </div>
 
         ${artwork.notes ? block('Curator’s Reflection', `<div class="sheet__quote">${paragraph(artwork.notes)}</div>`) : ''}
