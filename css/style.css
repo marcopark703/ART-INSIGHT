@@ -576,6 +576,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .placard__head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--hairline);
 }
@@ -606,7 +607,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: var(--burgundy-wash);
   border: 1px solid #EEDFE1;
   padding: .22rem .5rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 .tag--brass { color: #6B5426; background: var(--brass-wash); border-color: #E4D8C0; }
 .tag-row { display: flex; flex-wrap: wrap; gap: .4rem; }

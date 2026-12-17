@@ -443,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       elements.analysisLoading.classList.add('hidden');
       elements.analysisResultView.classList.remove('hidden');
+      elements.bannerApiKeyWarning.classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       elements.analysisLoading.classList.add('hidden');
@@ -611,6 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.analysisInputContainer.classList.remove('hidden');
     elements.btnToggleDeepText.textContent = '심층 평론 보기';
     resetDeepFields();
+    updateApiKeyStatusUI();
 
     elements.labelImageStatus.textContent = '첨부된 라벨 없음';
     elements.btnRemoveLabelImg.classList.add('hidden');
@@ -639,7 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const demoQuick = ArtAiDocent.generateSampleQuickDocent();
     const demoFull = ArtAiDocent.generateSampleDocentReport();
 
-    state.currentAnalysisResult = demoQuick;
+    state.currentAnalysisResult = { ...demoQuick, ...demoFull };
     state.deepDocentResult = demoFull;
     state.currentSavedId = null;
 
@@ -649,6 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.deepAnalysisSection.classList.add('hidden');
     elements.btnToggleDeepText.textContent = '심층 평론 보기';
     elements.analysisResultView.classList.remove('hidden');
+    elements.bannerApiKeyWarning.classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

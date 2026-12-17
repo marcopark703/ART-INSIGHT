@@ -17,6 +17,10 @@ const ArtCatalogPrinter = {
     this.sheet.innerHTML = this.build(artwork);
     document.body.classList.add('is-printing');
 
+    // window.print()는 문서 제목을 PDF 파일명으로 쓰기 때문에 도록 제목으로 바꿔 둔다
+    this._prevTitle = document.title;
+    document.title = ['ART INSIGHT', artwork.artist, artwork.title].filter(Boolean).join(' — ');
+
     // 이미지 디코딩을 기다려 빈 페이지를 막는다
     const imgs = Array.from(this.sheet.querySelectorAll('img'));
     await Promise.all(imgs.map(img => new Promise(resolve => {
@@ -39,6 +43,10 @@ const ArtCatalogPrinter = {
   reset() {
     document.body.classList.remove('is-printing');
     if (this.sheet) this.sheet.innerHTML = '';
+    if (this._prevTitle) {
+      document.title = this._prevTitle;
+      this._prevTitle = '';
+    }
   },
 
   build(artwork) {
