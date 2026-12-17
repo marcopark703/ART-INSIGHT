@@ -3,607 +3,354 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ART INSIGHT — AI 미술 도슨트 · 개인 아카이브</title>
+  <title>ART INSIGHT</title>
 
-  <meta name="theme-color" content="#F7F5F0" />
-  <meta name="description" content="작품 사진 한 장으로 만나는 AI 미술 도슨트. 미술사적 맥락과 조형 분석, 나만의 감상 아카이브까지." />
+  <meta name="theme-color" content="#FAF8F4" />
+  <meta name="description" content="작품 사진 한 장, 그리고 도슨트의 짧은 해설." />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Fonts: 미술관 도록 서체 (Cormorant Garamond · Noto Serif KR) + Pretendard UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+KR:wght@300;400;600&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=4.0.0" />
+  <link rel="stylesheet" href="css/style.css?v=5.0.0" />
 </head>
 <body>
 
-  <!-- ================= SVG SPRITE (zero-network icons) ================= -->
+  <!-- icons -->
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.1L19 9.5l-5.1 1.9L12 16.5l-1.9-5.1L5 9.5l5.1-1.9z"/><path d="M18.4 15.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
-    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
-    <symbol id="i-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11.5 14.5 16 10"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
     <symbol id="i-archive" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></symbol>
     <symbol id="i-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
   </svg>
 
-  <!-- ================= HEADER ================= -->
-  <header class="site-header">
-    <div class="wrap site-header__inner">
-      <button class="brand" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">
-        <span class="brand__word">ART INSIGHT</span>
-        <span class="brand__tag">See beyond the canvas</span>
-      </button>
+  <!-- top -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <button class="wordmark" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">ART INSIGHT</button>
 
-      <nav class="nav" aria-label="주요 화면">
-        <button id="nav-analysis" class="nav__btn is-active" type="button">Art Analysis · 작품 분석</button>
-        <button id="nav-archive" class="nav__btn" type="button">My Archive · 보관함</button>
+      <nav class="topnav" aria-label="화면">
+        <button id="nav-analysis" class="topnav__link is-active" type="button">작품</button>
+        <button id="nav-archive" class="topnav__link" type="button">내 도록</button>
       </nav>
 
-      <div class="site-header__tools">
-        <button id="btn-open-api-key" class="chip" type="button" title="AI 모델 · API 키 설정">
-          <span id="api-status-dot" class="chip__dot"></span>
-          <span id="api-status-label" class="chip__label">AI 모델 설정</span>
-          <svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg>
-        </button>
-      </div>
+      <button id="btn-open-api-key" class="iconlink" type="button" aria-label="API 키">
+        <svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg>
+      </button>
     </div>
   </header>
 
-  <!-- ================= MAIN ================= -->
   <main class="main">
-    <div class="wrap">
 
-      <!-- ============================================================
-           VIEW 1 — 작품 분석
-           ============================================================ -->
-      <section id="view-analysis" class="view view--analysis">
+    <!-- ============ 작품 ============ -->
+    <section id="view-analysis" class="view">
 
-        <!-- API 키 안내 -->
-        <div id="banner-api-key-warning" class="notice hidden">
-          <div class="notice__body">
-            <svg class="ic" aria-hidden="true"><use href="#i-alert"></use></svg>
-            <div>
-              <p class="notice__title">실제 작품 분석을 위해 Gemini API 키를 등록해 주세요</p>
-              <p class="notice__text">Google AI Studio에서 무료로 발급받은 키를 등록하면 사진과 작가 노트를 실제로 읽고 도슨트 해설을 만들어 냅니다. 키 없이도 체험용 리포트로 먼저 볼 수 있습니다.</p>
-            </div>
-          </div>
-          <button id="btn-banner-open-api-key" class="btn btn--primary btn--sm" type="button">API 키 등록</button>
-        </div>
+      <div id="analysis-input-container" class="capture">
+        <input type="file" id="analysis-camera-input" accept="image/*" capture="environment" class="sr-only" />
+        <input type="file" id="analysis-gallery-input" accept="image/*" class="sr-only" />
 
-        <!-- 업로드 -->
-        <div id="analysis-input-container">
-          <div class="hero">
-            <p class="eyebrow">AI Multimodal Docent Engine</p>
-            <h1 class="hero__title">그림 한 장 너머의 이야기를<br />도슨트의 목소리로 읽습니다</h1>
-            <p class="hero__lead">작품 사진을 올리면 미술사적 맥락, 화풍과 조형적 특징, 닮은 거장, 그리고 여러 갈래의 해석을 미술관 도록의 문체로 들려드립니다.</p>
-          </div>
-
-          <div class="panel panel--form">
-
-            <!-- 작품 사진 -->
-            <div class="field">
-              <div class="field__head">
-                <span class="field__label">작품 사진 <span class="req">*</span></span>
-                <span class="field__note">고해상도 자동 최적화 · 데이터 절약</span>
-              </div>
-
-              <input type="file" id="analysis-camera-input" accept="image/*" capture="environment" class="sr-only" />
-              <input type="file" id="analysis-gallery-input" accept="image/*" class="sr-only" />
-
-              <div id="analysis-dropzone-wrapper">
-                <div id="analysis-dropzone" class="dropzone">
-                  <div class="dropzone__icon"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></div>
-                  <p class="dropzone__title">전시장에서 작품을 촬영하거나 저장된 사진을 선택하세요</p>
-                  <p class="dropzone__hint">15MB가 넘는 원본도 300KB 안팎으로 줄여 전송합니다.</p>
-                  <div class="dropzone__actions">
-                    <label for="analysis-camera-input" class="btn btn--primary">
-                      <svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg>
-                      <span class="btn__label">카메라로 촬영</span>
-                    </label>
-                    <label for="analysis-gallery-input" class="btn btn--ghost">
-                      <svg class="ic" aria-hidden="true"><use href="#i-folder"></use></svg>
-                      <span class="btn__label">앨범에서 선택</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div id="analysis-main-preview-box" class="preview hidden">
-                <div class="preview__mat">
-                  <img id="analysis-main-preview-img" src="" alt="선택한 작품 미리보기" />
-                </div>
-                <div id="analysis-compression-badge" class="preview__badge">
-                  <span><svg class="ic" style="display:inline-block" aria-hidden="true"><use href="#i-shield"></use></svg>&nbsp; <span id="compression-info-text">사진 최적화 완료</span></span>
-                  <b>데이터 절약</b>
-                </div>
-                <button id="btn-remove-main-img" class="preview__remove" type="button" title="사진 다시 선택" aria-label="사진 다시 선택">
-                  <svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- 작가 노트 · 라벨 (기본 접힘) -->
-            <details class="disclosure">
-              <summary>
-                <span>작가 노트 · 전시 라벨 사진 추가<em>선택</em></span>
-                <svg class="ic chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
-              </summary>
-              <div class="disclosure__body">
-                <p class="field__note">자료를 함께 올리면 [작가의 의도 × AI의 시선] 비교가 열립니다.</p>
-
-                <div class="field">
-                  <label for="analysis-author-notes" class="field__label">작가 노트, 전시장 해설, 인터뷰 텍스트</label>
-                  <textarea id="analysis-author-notes" class="textarea" rows="3" placeholder="작가가 밝힌 의도, 작업 배경, 인터뷰 구절 등을 적어 주세요."></textarea>
-                </div>
-
-                <div class="field">
-                  <span class="field__label">전시 라벨 · 도록 사진</span>
-                  <input type="file" id="analysis-label-image-input" accept="image/*" class="sr-only" />
-                  <div class="label-row">
-                    <label for="analysis-label-image-input" id="btn-trigger-label-upload" class="btn btn--ghost btn--sm">
-                      <svg class="ic" aria-hidden="true"><use href="#i-file"></use></svg>
-                      <span class="btn__label">라벨 사진 선택</span>
-                    </label>
-                    <span id="label-image-status" class="label-row__status">첨부된 라벨 없음</span>
-                    <button type="button" id="btn-remove-label-img" class="label-row__remove hidden">삭제</button>
-                  </div>
-                </div>
-              </div>
-            </details>
-
-            <!-- 분석 시작 -->
-            <div class="form__submit">
-              <button id="btn-start-analysis" class="btn btn--primary btn--lg btn--block" type="button" style="max-width:22rem">
-                <svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-                <span>AI 도슨트 분석 시작</span>
-              </button>
-              <p class="form__hint">붓질과 색채, 미술사적 맥락을 실시간으로 읽어 냅니다. 첫 해설은 보통 2~5초.</p>
+        <div id="analysis-dropzone-wrapper">
+          <div id="analysis-dropzone" class="plate plate--empty">
+            <svg class="ic plate__icon" aria-hidden="true"><use href="#i-image"></use></svg>
+            <div class="plate__actions">
+              <label for="analysis-camera-input" class="act act--primary">
+                <svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg><span>촬영</span>
+              </label>
+              <label for="analysis-gallery-input" class="act">
+                <svg class="ic" aria-hidden="true"><use href="#i-folder"></use></svg><span>사진 선택</span>
+              </label>
             </div>
           </div>
         </div>
 
-        <!-- 로딩 -->
-        <div id="analysis-loading" class="loader hidden" role="status" aria-live="polite">
-          <div class="loader__ring"></div>
-          <h3 class="loader__title">작품을 면밀히 관찰하고 있습니다</h3>
-          <p id="loading-stage-text" class="loader__text">구도와 붓질, 색채의 긴장감과 미술사적 맥락을 함께 읽는 중입니다…</p>
-          <div class="loader__bar"></div>
-        </div>
-
-        <!-- 결과 -->
-        <div id="analysis-result-view" class="result hidden">
-
-          <div class="result__bar">
-            <p class="result__kicker"><span class="dot"></span>Instant Art Docent</p>
-            <button id="btn-result-reset" class="btn btn--quiet" type="button">
-              <svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg> 다음 작품
-            </button>
-          </div>
-
-          <!-- 작품 마운트 -->
-          <figure class="mat">
-            <div class="mat__well">
-              <img id="result-display-image" src="" alt="분석한 작품" />
-            </div>
+        <div id="analysis-main-preview-box" class="hidden">
+          <figure class="plate">
+            <img id="analysis-main-preview-img" src="" alt="" />
           </figure>
-
-          <!-- 도슨트 명패 -->
-          <article class="placard">
-            <header class="placard__head">
-              <div>
-                <p id="result-display-artist" class="placard__artist">작가 미상</p>
-                <h2 id="result-display-title" class="placard__title">제목 미상</h2>
-              </div>
-              <span id="result-quick-artstyle" class="tag"># 화풍 분석</span>
-            </header>
-
-            <section>
-              <h3 class="passage__label"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg> 도슨트의 한마디</h3>
-              <p id="result-quick-voice" class="passage__text"></p>
-            </section>
-
-            <section>
-              <h3 class="passage__label" style="color:var(--brass)"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg> 지금 눈여겨볼 포인트</h3>
-              <p id="result-quick-point" class="passage__text passage__text--eye"></p>
-            </section>
-
-            <div class="placard__actions">
-              <button id="btn-toggle-deep-analysis" class="btn btn--primary" type="button">
-                <svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg>
-                <span id="btn-toggle-deep-text">심층 평론 보기</span>
-              </button>
-              <button id="btn-quick-save-scroll" class="btn btn--ghost" type="button">
-                <svg class="ic" aria-hidden="true"><use href="#i-bookmark"></use></svg>
-                <span class="btn__label">보관함에 저장</span>
-              </button>
-              <button id="btn-quick-next-photo" class="btn btn--ghost" type="button">
-                <svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg>
-                <span class="btn__label">다음 작품</span>
-              </button>
-            </div>
-          </article>
-
-          <!-- 심층 리포트 -->
-          <section id="deep-analysis-section" class="report hidden">
-            <header class="report__head">
-              <div>
-                <p class="eyebrow eyebrow--burgundy">Curatorial Dossier</p>
-                <h2 class="report__title">심층 미술 평론 &amp; 유사 거장 3인</h2>
-              </div>
-              <button id="btn-result-export-pdf" class="btn btn--line btn--sm" type="button">
-                <svg class="ic" aria-hidden="true"><use href="#i-printer"></use></svg>
-                <span class="btn__label">도록으로 인쇄</span>
-              </button>
-            </header>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">I</span> 미술사적 맥락 및 사조의 상호작용</h3>
-              <div id="result-movements-tags" class="tag-row"></div>
-              <div id="result-historical-narrative" class="report__body"></div>
-            </div>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">II</span> 화풍과 조형적 특징</h3>
-              <dl class="formal">
-                <div><dt>색채</dt><dd id="result-formal-color"></dd></div>
-                <div><dt>구도와 공간</dt><dd id="result-formal-composition"></dd></div>
-                <div><dt>형태</dt><dd id="result-formal-form"></dd></div>
-                <div><dt>붓질과 마티에르</dt><dd id="result-formal-texture"></dd></div>
-                <div><dt>빛과 명암</dt><dd id="result-formal-light"></dd></div>
-              </dl>
-            </div>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">III</span> 시각적으로 닮은 작가 3인</h3>
-              <div id="result-similar-artists-container" class="similar-grid"></div>
-            </div>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">IV</span> 상징과 다각적 해석</h3>
-              <div>
-                <div class="quote-block">
-                  <p class="quote-block__k">상징과 주제 의식</p>
-                  <p id="result-interp-symbols"></p>
-                </div>
-                <div class="quote-block">
-                  <p class="quote-block__k">열린 해석과 질문</p>
-                  <p id="result-interp-perspectives"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">V</span> 작가의 의도 × AI의 시선</h3>
-              <div id="result-author-vs-ai" class="compare"></div>
-            </div>
-
-            <div class="report__block">
-              <h3 class="report__label"><span class="num">VI</span> 감상 가이드</h3>
-              <div class="guide">
-                <div>
-                  <h4>주목할 지점</h4>
-                  <ul id="result-guide-focus"></ul>
-                </div>
-                <div>
-                  <h4>스스로에게 던지는 질문</h4>
-                  <ul id="result-guide-questions"></ul>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 보관 -->
-          <section id="archive-save-section" class="panel panel--save">
-            <header class="panel__head">
-              <p class="eyebrow">Personal Archiving</p>
-              <h3 class="panel__title">이 작품을 나의 아카이브에 남기기</h3>
-              <p class="panel__desc">관람한 곳과 날짜, 나만의 감상을 덧붙여 두면 다시 꺼내 볼 수 있습니다. 작품명과 작가명은 비워 두어도 됩니다.</p>
-            </header>
-
-            <div class="form-grid">
-              <div class="field">
-                <label for="archive-save-title" class="field__label">작품명</label>
-                <input type="text" id="archive-save-title" class="input" />
-              </div>
-              <div class="field">
-                <label for="archive-save-artist" class="field__label">작가명</label>
-                <input type="text" id="archive-save-artist" class="input" />
-              </div>
-              <div class="field">
-                <label for="archive-save-location" class="field__label">관람 장소</label>
-                <input type="text" id="archive-save-location" class="input" placeholder="예: 국립현대미술관 서울, 갤러리 바톤" />
-              </div>
-              <div class="field">
-                <label for="archive-save-date" class="field__label">관람 일자</label>
-                <input type="date" id="archive-save-date" class="input" />
-              </div>
-            </div>
-
-            <div class="field">
-              <span class="field__label">개인 평점</span>
-              <div id="save-star-rating" class="stars"></div>
-            </div>
-
-            <div class="field">
-              <label for="archive-save-notes" class="field__label">나의 감상 (선택)</label>
-              <textarea id="archive-save-notes" class="textarea" rows="3" placeholder="해설을 읽은 뒤 새로 다가온 감정이나 나만의 시선을 적어 보세요."></textarea>
-            </div>
-
-            <div class="form__submit form__submit--end">
-              <button id="btn-confirm-save-archive" class="btn btn--primary" type="button">
-                <svg class="ic" aria-hidden="true"><use href="#i-bookmark"></use></svg>
-                <span>보관함에 저장</span>
-              </button>
-            </div>
-          </section>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           VIEW 2 — 보관함
-           ============================================================ -->
-      <section id="view-archive" class="view hidden">
-
-        <div class="archive-head">
-          <div>
-            <p class="eyebrow eyebrow--burgundy">Personal Curated Collection</p>
-            <h1 class="archive-head__title">나의 작품 보관함</h1>
-            <p class="archive-head__desc">도슨트와 함께 읽고 쌓아 온 나만의 미술 컬렉션입니다.</p>
+          <div class="actrow">
+            <button id="btn-remove-main-img" class="act act--quiet" type="button">다시 선택</button>
+            <button id="btn-start-analysis" class="act act--primary" type="button">해설 듣기</button>
           </div>
+        </div>
 
-          <div class="archive-head__actions">
-            <button id="btn-backup-export" class="btn btn--ghost btn--sm" type="button" title="전체 아카이브를 JSON 파일로 저장합니다">
-              <svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg>
-              <span class="btn__label">백업 저장</span>
+        <details class="memo">
+          <summary><span>+ 메모 · 캡션</span></summary>
+          <div class="memo__body">
+            <textarea id="analysis-author-notes" class="field" rows="3" placeholder="작가 노트, 전시장 해설"></textarea>
+            <div class="memo__row">
+              <input type="file" id="analysis-label-image-input" accept="image/*" class="sr-only" />
+              <label for="analysis-label-image-input" class="act act--quiet act--sm">캡션 사진</label>
+              <span id="label-image-status" class="tiny"></span>
+              <button type="button" id="btn-remove-label-img" class="link-quiet hidden">삭제</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="analysis-loading" class="loading hidden" role="status" aria-live="polite">
+        <div class="loading__bar"></div>
+        <p id="loading-stage-text" class="loading__text">해설을 쓰고 있습니다</p>
+      </div>
+
+      <div id="analysis-result-view" class="catalog hidden">
+        <figure class="plate">
+          <img id="result-display-image" src="" alt="작품" />
+        </figure>
+
+        <article class="placard">
+          <p id="result-display-artist" class="placard__artist">작가 미상</p>
+          <h1 id="result-display-title" class="placard__title">제목 미상</h1>
+          <p id="result-quick-artstyle" class="placard__style"></p>
+          <p id="result-quick-voice" class="placard__note"></p>
+          <p id="result-quick-point" class="placard__point"></p>
+
+          <div class="actrow actrow--start">
+            <button id="btn-confirm-save-archive" class="act act--primary" type="button">도록에 담기</button>
+            <button id="btn-toggle-deep-analysis" class="act act--quiet" type="button">
+              <span id="btn-toggle-deep-text">더 보기</span>
             </button>
-            <label for="input-backup-import" class="btn btn--ghost btn--sm" title="백업 JSON 파일을 불러옵니다">
-              <svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg>
-              <span class="btn__label">백업 복원</span>
-            </label>
-            <input type="file" id="input-backup-import" accept=".json,application/json" class="sr-only" />
-            <span id="total-count-badge" class="count-badge">0 works</span>
+            <button id="btn-quick-next-photo" class="act act--quiet" type="button">다음 작품</button>
           </div>
-        </div>
+        </article>
 
-        <div class="toolbar">
-          <div class="toolbar__search">
-            <svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg>
-            <input type="text" id="search-input" class="input" placeholder="작품명, 작가, 미술관, 해설 내용 검색" />
+        <!-- 심층 평론 -->
+        <section id="deep-analysis-section" class="essay hidden">
+          <div class="essay__head">
+            <h2 class="essay__title">심층 평론</h2>
+            <button id="btn-result-export-pdf" class="iconlink" type="button" aria-label="도록으로 인쇄">
+              <svg class="ic" aria-hidden="true"><use href="#i-printer"></use></svg>
+            </button>
           </div>
-          <div class="toolbar__filters">
-            <select id="rating-filter" class="select" aria-label="별점 필터">
-              <option value="0">별점 전체</option>
-              <option value="5">★★★★★</option>
-              <option value="4">★★★★☆ 이상</option>
-              <option value="3">★★★☆☆ 이상</option>
-            </select>
-            <select id="sort-select" class="select" aria-label="정렬">
-              <option value="latest">최신 등록순</option>
-              <option value="date">관람 날짜순</option>
-              <option value="rating">높은 평점순</option>
-            </select>
-          </div>
-        </div>
 
-        <div id="archive-grid" class="archive-grid"></div>
+          <section class="essay__block">
+            <h3 class="essay__label">미술사적 맥락</h3>
+            <div id="result-movements-tags" class="tags"></div>
+            <p id="result-historical-narrative" class="essay__text"></p>
+          </section>
 
-        <div id="empty-state" class="empty hidden">
-          <div class="empty__icon"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></div>
-          <h3>아직 보관된 작품이 없습니다</h3>
-          <p>작품 분석 탭에서 사진을 올리고 도슨트 해설을 들어 보세요. 저장한 작품이 이곳에 명패처럼 걸립니다.</p>
-          <button class="btn btn--primary" type="button" onclick="document.getElementById('nav-analysis').click()">
-            <svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-            <span>작품 분석하러 가기</span>
+          <section class="essay__block">
+            <h3 class="essay__label">조형</h3>
+            <dl class="formal">
+              <div><dt>색채</dt><dd id="result-formal-color"></dd></div>
+              <div><dt>구도</dt><dd id="result-formal-composition"></dd></div>
+              <div><dt>형태</dt><dd id="result-formal-form"></dd></div>
+              <div><dt>붓질</dt><dd id="result-formal-texture"></dd></div>
+              <div><dt>빛</dt><dd id="result-formal-light"></dd></div>
+            </dl>
+          </section>
+
+          <section class="essay__block">
+            <h3 class="essay__label">닮은 작가</h3>
+            <div id="result-similar-artists-container" class="similar"></div>
+          </section>
+
+          <section class="essay__block">
+            <h3 class="essay__label">해석</h3>
+            <p id="result-interp-symbols" class="essay__text"></p>
+            <p id="result-interp-perspectives" class="essay__text"></p>
+          </section>
+
+          <section class="essay__block">
+            <h3 class="essay__label">작가의 의도 × AI</h3>
+            <div id="result-author-vs-ai" class="compare"></div>
+          </section>
+
+          <section class="essay__block">
+            <h3 class="essay__label">감상 가이드</h3>
+            <ul id="result-guide-focus" class="quiet-list"></ul>
+            <ul id="result-guide-questions" class="quiet-list"></ul>
+          </section>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ 내 도록 ============ -->
+    <section id="view-archive" class="view hidden">
+      <div class="catalog-head">
+        <h1 class="catalog-head__title">내 도록</h1>
+        <div class="catalog-head__tools">
+          <span id="total-count-badge" class="tiny"></span>
+          <button id="btn-open-archive-tools" class="iconlink" type="button" aria-label="찾기 · 백업">
+            <svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg>
           </button>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <div id="archive-grid" class="grid"></div>
+
+      <div id="empty-state" class="empty hidden">
+        <p>아직 담은 작품이 없습니다</p>
+        <button class="link-quiet" type="button" onclick="document.getElementById('nav-analysis').click()">작품 보러 가기</button>
+      </div>
+    </section>
   </main>
 
-  <!-- ================= FOOTER ================= -->
-  <footer class="site-footer">
-    <div class="wrap site-footer__inner">
-      <span>ART INSIGHT — See beyond the canvas</span>
-      <span>Personal Docent Archive · <span id="footer-year">2026</span></span>
-    </div>
-  </footer>
-
-  <!-- ================= MOBILE TAB BAR ================= -->
-  <nav class="tabbar" aria-label="화면 이동">
+  <!-- mobile tabs -->
+  <nav class="tabbar" aria-label="화면">
     <button id="nav-analysis-mobile" class="tabbar__btn is-active" type="button">
-      <svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-      <span>작품 분석</span>
+      <svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg><span>작품</span>
     </button>
     <button id="nav-archive-mobile" class="tabbar__btn" type="button">
-      <svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg>
-      <span>보관함</span>
-    </button>
-    <button id="btn-open-api-key-mobile" class="tabbar__btn" type="button">
-      <svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg>
-      <span>AI 설정</span>
+      <svg class="ic" aria-hidden="true"><use href="#i-archive"></use></svg><span>내 도록</span>
     </button>
   </nav>
 
-  <!-- ================= MODAL: AI 모델 · API 키 ================= -->
+  <!-- ============ API 키 ============ -->
   <div id="modal-api-key" class="modal-overlay hidden">
-    <div class="modal modal--mid" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
-      <div class="modal__head">
-        <h3 class="modal__title" id="api-modal-title">
-          <svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Google Gemini 설정
-        </h3>
-        <button id="btn-close-api-key" class="icon-btn" type="button" aria-label="닫기">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="API 키">
+      <div class="dialog__head">
+        <h2 class="dialog__title">Gemini API 키</h2>
+        <button id="btn-close-api-key" class="iconlink" type="button" aria-label="닫기">
           <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
         </button>
       </div>
 
-      <div class="modal__body">
-        <div class="modal__help">
-          <b>Gemini API 키 무료 발급 (1분)</b><br />
-          1. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 접속해 로그인합니다.<br />
-          2. <b>Create API key</b>를 눌러 키를 만듭니다.<br />
-          3. <span class="input--mono">AIza…</span> 로 시작하는 키를 아래에 붙여 넣고 저장하세요.
-        </div>
+      <div class="dialog__body">
+        <input type="password" id="input-gemini-api-key" class="field field--mono" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+        <p class="tiny"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 무료로 발급</p>
 
-        <div class="field">
-          <label for="input-gemini-api-key" class="field__label">Gemini API Key</label>
-          <input type="password" id="input-gemini-api-key" class="input input--mono" placeholder="AIzaSy…" autocomplete="off" spellcheck="false" />
-          <p class="modal__note">키는 이 브라우저(LocalStorage)에만 저장되며 서버로 보내지 않습니다.</p>
-        </div>
-
-        <div class="field">
-          <div class="field__head">
-            <label for="select-gemini-model" class="field__label">분석 모델</label>
-            <button type="button" id="btn-test-api-connection" class="btn btn--quiet btn--sm">
-              <svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> 내 키로 모델 조회
-            </button>
+        <details class="adv">
+          <summary><span>고급</span></summary>
+          <div class="adv__body">
+            <select id="select-gemini-model" class="field field--mono">
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="custom">직접 입력…</option>
+            </select>
+            <input type="text" id="input-custom-gemini-model" class="field field--mono hidden" placeholder="모델 이름" spellcheck="false" />
+            <button type="button" id="btn-test-api-connection" class="link-quiet">연결 확인</button>
+            <div id="api-test-result-box" class="tiny hidden"></div>
           </div>
-          <select id="select-gemini-model" class="select input--mono">
-            <option value="gemini-2.5-flash" selected>gemini-2.5-flash (권장 · 균형)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (가장 빠름)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (안정)</option>
-            <option value="custom">직접 모델명 입력…</option>
-          </select>
-          <input type="text" id="input-custom-gemini-model" class="input input--mono hidden" placeholder="예: gemini-2.5-pro" spellcheck="false" />
-          <div id="api-test-result-box" class="test-box hidden"></div>
-          <p class="modal__note">응답이 없으면 20초 뒤 자동으로 대체 모델(gemini-2.0-flash)로 한 번 더 시도합니다.</p>
-        </div>
+        </details>
       </div>
 
-      <div class="modal__foot">
-        <button type="button" id="btn-delete-api-key" class="btn btn--quiet btn--sm" style="color:#9B2C2C">키 삭제</button>
-        <div class="modal__tools">
-          <button type="button" id="btn-cancel-api-key" class="btn btn--ghost btn--sm">닫기</button>
-          <button type="button" id="btn-save-api-key" class="btn btn--primary btn--sm">저장</button>
-        </div>
+      <div class="dialog__foot">
+        <button type="button" id="btn-delete-api-key" class="link-quiet">삭제</button>
+        <button type="button" id="btn-save-api-key" class="act act--primary act--sm">저장</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: 알림 / 체험 ================= -->
+  <!-- ============ 알림 ============ -->
   <div id="modal-error-help" class="modal-overlay hidden">
-    <div class="modal modal--mid" role="dialog" aria-modal="true" aria-labelledby="error-help-title">
-      <div class="modal__body">
-        <div class="notice__body" style="gap:.8rem">
-          <svg class="ic" aria-hidden="true" style="color:var(--warn);font-size:1.2rem;margin-top:.1rem"><use href="#i-alert"></use></svg>
-          <div>
-            <h3 class="modal__title" id="error-help-title">AI 분석 알림</h3>
-            <p id="error-help-desc" class="modal__note" style="margin-top:.4rem;white-space:pre-line"></p>
-          </div>
-        </div>
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="알림">
+      <div class="dialog__body">
+        <h2 id="error-help-title" class="dialog__title" style="margin-bottom:.6rem">알림</h2>
+        <p id="error-help-desc" class="dialog__text"></p>
       </div>
-      <div class="modal__foot" style="flex-direction:column;align-items:stretch;gap:.45rem">
-        <button type="button" id="btn-action-open-api-from-error" class="btn btn--primary btn--block btn--sm">Gemini API 키 등록 · 수정</button>
-        <button type="button" id="btn-action-try-demo" class="btn btn--ghost btn--block btn--sm">체험용 도슨트 리포트 먼저 보기</button>
-        <button type="button" id="btn-close-error-help" class="btn btn--quiet btn--sm">닫기</button>
+      <div class="dialog__foot dialog__foot--stack">
+        <button type="button" id="btn-action-open-api-from-error" class="act act--primary act--sm">API 키 등록</button>
+        <button type="button" id="btn-action-try-demo" class="link-quiet">체험 리포트 보기</button>
+        <button type="button" id="btn-close-error-help" class="link-quiet">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: 보관 작품 상세 ================= -->
+  <!-- ============ 보관함 도구 ============ -->
+  <div id="modal-archive-tools" class="modal-overlay hidden">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="보관함">
+      <div class="dialog__head">
+        <h2 class="dialog__title">찾기</h2>
+        <button id="btn-close-archive-tools" class="iconlink" type="button" aria-label="닫기">
+          <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="dialog__body">
+        <div class="field-wrap">
+          <svg class="ic field-wrap__icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="text" id="search-input" class="field" placeholder="작품, 작가, 미술관" />
+        </div>
+        <div class="two">
+          <select id="rating-filter" class="field" aria-label="별점">
+            <option value="0">별점 전체</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★☆ 이상</option>
+            <option value="3">★★★☆☆ 이상</option>
+          </select>
+          <select id="sort-select" class="field" aria-label="정렬">
+            <option value="latest">최근 담은 순</option>
+            <option value="date">관람일 순</option>
+            <option value="rating">별점 순</option>
+          </select>
+        </div>
+
+        <div class="dialog__row">
+          <button id="btn-backup-export" class="link-quiet" type="button">백업 저장</button>
+          <label for="input-backup-import" class="link-quiet">백업 복원</label>
+          <input type="file" id="input-backup-import" accept=".json,application/json" class="sr-only" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 작품 상세 ============ -->
   <div id="modal-detail" class="modal-overlay hidden">
-    <div class="modal modal--wide modal--paper" role="dialog" aria-modal="true" aria-label="보관 작품 상세">
-      <div class="modal__head">
-        <p class="detail__kicker" style="border:0;padding:0">Curated Archive</p>
-        <div class="modal__tools">
-          <button id="btn-detail-export-pdf" class="btn btn--line btn--sm" type="button">
-            <svg class="ic" aria-hidden="true"><use href="#i-printer"></use></svg> <span class="btn__label">도록 인쇄</span>
+    <div class="dialog dialog--wide" role="dialog" aria-modal="true" aria-label="작품">
+      <div class="dialog__head">
+        <span class="tiny">도록</span>
+        <div class="dialog__tools">
+          <button id="btn-detail-export-pdf" class="iconlink" type="button" aria-label="도록으로 인쇄">
+            <svg class="ic" aria-hidden="true"><use href="#i-printer"></use></svg>
           </button>
-          <button id="btn-detail-edit" class="icon-btn" type="button" aria-label="수정">
+          <button id="btn-detail-edit" class="iconlink" type="button" aria-label="수정">
             <svg class="ic" aria-hidden="true"><use href="#i-edit"></use></svg>
           </button>
-          <button id="btn-detail-delete" class="icon-btn icon-btn--danger" type="button" aria-label="삭제">
+          <button id="btn-detail-delete" class="iconlink" type="button" aria-label="삭제">
             <svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg>
           </button>
-          <button id="btn-close-detail" class="icon-btn" type="button" aria-label="닫기">
+          <button id="btn-close-detail" class="iconlink" type="button" aria-label="닫기">
             <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
           </button>
         </div>
       </div>
-      <div id="detail-body-container" class="modal__body modal__body--detail"></div>
+      <div id="detail-body-container" class="dialog__body dialog__body--scroll"></div>
     </div>
   </div>
 
-  <!-- ================= MODAL: 작품 정보 수정 ================= -->
+  <!-- ============ 수정 ============ -->
   <div id="modal-edit-artwork" class="modal-overlay hidden">
-    <div class="modal modal--mid" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
-      <div class="modal__head">
-        <h3 class="modal__title" id="edit-modal-title">
-          <svg class="ic" aria-hidden="true"><use href="#i-edit"></use></svg> 작품 정보 · 감상 수정
-        </h3>
-        <button id="btn-close-edit-artwork" class="icon-btn" type="button" aria-label="닫기">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="작품 정보">
+      <div class="dialog__head">
+        <h2 class="dialog__title">작품 정보</h2>
+        <button id="btn-close-edit-artwork" class="iconlink" type="button" aria-label="닫기">
           <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
         </button>
       </div>
-
-      <div class="modal__body">
-        <div class="field">
-          <label for="edit-artwork-title" class="field__label">작품명</label>
-          <input type="text" id="edit-artwork-title" class="input" />
-        </div>
-        <div class="field">
-          <label for="edit-artwork-artist" class="field__label">작가명</label>
-          <input type="text" id="edit-artwork-artist" class="input" />
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="edit-artwork-location" class="field__label">관람 장소</label>
-            <input type="text" id="edit-artwork-location" class="input" />
-          </div>
-          <div class="field">
-            <label for="edit-artwork-date" class="field__label">관람 일자</label>
-            <input type="date" id="edit-artwork-date" class="input" />
-          </div>
-        </div>
-        <div class="field">
-          <span class="field__label">개인 평점</span>
-          <div id="edit-star-rating" class="stars"></div>
-        </div>
-        <div class="field">
-          <label for="edit-artwork-notes" class="field__label">나의 감상 메모</label>
-          <textarea id="edit-artwork-notes" class="textarea" rows="4"></textarea>
-        </div>
+      <div class="dialog__body">
+        <input type="text" id="edit-artwork-title" class="field" placeholder="작품명" />
+        <input type="text" id="edit-artwork-artist" class="field" placeholder="작가명" />
+        <input type="text" id="edit-artwork-location" class="field" placeholder="관람 장소" />
+        <input type="date" id="edit-artwork-date" class="field" />
+        <div id="edit-star-rating" class="stars"></div>
+        <textarea id="edit-artwork-notes" class="field" rows="3" placeholder="감상"></textarea>
       </div>
-
-      <div class="modal__foot modal__foot--end">
-        <button id="btn-cancel-edit-artwork" class="btn btn--ghost btn--sm" type="button">취소</button>
-        <button id="btn-save-edit-artwork" class="btn btn--primary btn--sm" type="button">수정 저장</button>
+      <div class="dialog__foot">
+        <button id="btn-cancel-edit-artwork" class="link-quiet" type="button">취소</button>
+        <button id="btn-save-edit-artwork" class="act act--primary act--sm" type="button">저장</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= 인쇄용 도록 (화면에서는 숨김) ================= -->
   <div id="print-sheet" aria-hidden="true"></div>
-
-  <!-- 토스트 -->
   <div id="toast-host" class="toast-host" aria-live="polite"></div>
 
-  <!-- ================= SCRIPTS ================= -->
   <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js" defer></script>
-  <script src="js/ai-docent.js?v=4.0.0" defer></script>
-  <script src="js/db.js?v=4.0.0" defer></script>
-  <script src="js/print.js?v=4.0.0" defer></script>
-  <script src="js/app.js?v=4.0.0" defer></script>
+  <script src="js/ai-docent.js?v=5.0.0" defer></script>
+  <script src="js/db.js?v=5.0.0" defer></script>
+  <script src="js/print.js?v=5.0.0" defer></script>
+  <script src="js/app.js?v=5.0.0" defer></script>
 </body>
 </html>
